@@ -130,7 +130,7 @@ io.on('connection', (socket) => {
     const message = {
       id: crypto.randomBytes(8).toString('hex'),
       username: currentUser,
-      text: data.text.substring(0, 2000), // limit message length
+      text: data.text.substring(0, 2000),
       timestamp: Date.now()
     };
 
@@ -152,12 +152,17 @@ io.on('connection', (socket) => {
 });
 
 // Serve static files in production
-app.use(express.static(path.join(__dirname, '../dist')));
+const distPath = path.join(__dirname, '..', 'dist');
+app.use(express.static(distPath));
+
+// SPA fallback — all routes serve index.html
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../dist/index.html'));
+  res.sendFile(path.join(distPath, 'index.html'));
 });
 
 const PORT = process.env.PORT || 3001;
-httpServer.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+httpServer.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`📡 WebSocket ready`);
+  console.log(`🌍 Accessible at http://0.0.0.0:${PORT}`);
 });
